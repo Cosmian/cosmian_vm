@@ -50,7 +50,7 @@ Our client CLI [cosmian_vm](https://github.com/Cosmian/cosmian_vm/tree/main/crat
 
 !!! info "Audit"
 
-    *Eviden VM* image construction process can be found in this repository: [https://github.com/Cosmian/cosmian_vm/packer](https://github.com/Cosmian/cosmian_vm/packer)
+    *Eviden VM* image construction process can be found in this repository: [https://github.com/Cosmian/cosmian_vm/tree/main/packer](https://github.com/Cosmian/cosmian_vm/tree/main/packer)
 
 ## Usage
 
