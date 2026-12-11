@@ -1,6 +1,8 @@
 ---
 on:
-  # Run only on pull requests
+  push:
+    branches:
+      - release/**
   pull_request:
 
 name: Pull request
