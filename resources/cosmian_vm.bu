@@ -1,0 +1,171 @@
+# Fedora CoreOS provisioning of the Cosmian VM Agent
+#
+# Port of the `ansible/` playbooks (base-image-packer-playbook.yml + cosmian-vm-packer-playbook.yml)
+# to Ignition. Files shipped in `pkg/` are embedded at transpile time, run from the repository root:
+#
+#   butane --pretty --strict --files-dir . resources/cosmian_vm.bu > cosmian_vm.ign
+#
+# The first boot runs `cosmian_vm_setup.service` which installs the agent and its SELinux
+# policy then reboots: the IMA policy references `cosmiand_*` SELinux types and can only be
+# loaded by systemd once the `cosmiand` module is installed.
+#
+# Ansible roles intentionally not ported:
+#   - upgrade/intel/tpm: packages are part of the FCOS image (`tpm2-tools`, `cryptsetup`, `jq`)
+#     or shipped by the agent RPM (`libtdx_attest.so.1`); `tpm2-abrmd` is not used since every
+#     component talks to the kernel resource manager `/dev/tpmrm0`
+#   - instance_configs: FCOS does not run the GCP guest agent
+#   - firewalld (cosmian_vm_agent): FCOS has no firewall enabled, port 5555 is reachable
+#   - cleanup: no SSH key is provisioned by this config
+#   - check_*: test-only roles
+#
+# When releasing, bump the version in the RPM URL and update its sha256.
+variant: fcos
+version: 1.6.0
+
+# Role `configure_ima`: measure with the `tcb` policy until systemd loads /etc/ima/ima-policy
+kernel_arguments:
+  should_exist:
+    - ima_policy=tcb
+    - ima_hash=sha256
+    - ima_template=ima-ng
+
+storage:
+  directories:
+    # Role `cosmian_vm_agent`
+    - path: /var/lib/cosmian_vm/data
+      mode: 0755
+      user:
+        name: core
+      group:
+        name: core
+    - path: /etc/ima
+      mode: 0500
+
+  files:
+    # Role `cosmian_vm_agent`: binaries are extracted from the RPM by `cosmian_vm_setup`
+    # since rpm-ostree refuses to layer packages installing into /usr/local
+    - path: /var/cache/cosmian_vm/cosmian_vm_agent.rpm
+      mode: 0600
+      contents:
+        source: https://package.cosmian.com/cosmian_vm/1.4.7/rhel10/cosmian_vm_agent-1.4.7-1.x86_64.rpm
+        verification:
+          hash: sha256-0ffe102847a28526d0c56652481f163d37e9334f82cba7d5c602b8d79b039a7d
+    - path: /etc/cosmian_vm/agent.toml
+      mode: 0400
+      contents:
+        local: pkg/agent.toml
+    - path: /root/mount_luks.sh
+      mode: 0700
+      contents:
+        local: pkg/mount_luks.sh
+    # `libtdx_attest.so.1` is installed in /usr/local/lib which is not in the default search path
+    - path: /etc/ld.so.conf.d/cosmian_vm.conf
+      mode: 0644
+      contents:
+        inline: |
+          /usr/local/lib
+
+    # Role `selinux`
+    - path: /var/cache/cosmian_vm/cosmiand.pp
+      mode: 0600
+      contents:
+        source: https://package.cosmian.com/selinux-module/1.1.0/cosmiand.pp
+        verification:
+          hash: sha256-c99c44fcee225597811232df8850936819d7e22d855b7d14a0211a6c08194f99
+    # Equivalent of `semanage fcontext -a` (not available on FCOS); /usr/local is a symlink to /var/usrlocal
+    - path: /etc/cosmian_vm/selinux/cosmian_vm_fcontext.cil
+      mode: 0600
+      contents:
+        inline: |
+          (filecon "/usr/local/bin/cosmian_vm_agent" file (system_u object_r cosmiand_exec_t ((s0) (s0))))
+          (filecon "/var/usrlocal/bin/cosmian_vm_agent" file (system_u object_r cosmiand_exec_t ((s0) (s0))))
+          (filecon "/etc/cosmian_vm/agent\.toml" file (system_u object_r cosmiand_conf_t ((s0) (s0))))
+
+    # Role `configure_ima`: copied to /etc/ima/ima-policy by `cosmian_vm_setup`
+    - path: /etc/cosmian_vm/ima-policy
+      mode: 0644
+      contents:
+        local: ansible/roles/configure_ima/templates/ima-policy-selinux.j2
+
+    # Role `no_updates`
+    - path: /etc/zincati/config.d/90-disable-auto-updates.toml
+      mode: 0644
+      contents:
+        inline: |
+          [updates]
+          enabled = false
+
+    - path: /usr/local/sbin/cosmian_vm_setup
+      mode: 0700
+      contents:
+        inline: |
+          #!/bin/bash
+
+          set -exo pipefail
+
+          CACHE_DIR=/var/cache/cosmian_vm
+
+          # Install the agent binaries from the RPM package
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          bsdtar -xf "$CACHE_DIR/cosmian_vm_agent.rpm" -C "$TMP_DIR"
+          install -D -m 0500 "$TMP_DIR/usr/local/bin/cosmian_vm_agent" /usr/local/bin/cosmian_vm_agent
+          install -D -m 0500 "$TMP_DIR/usr/local/bin/cosmian_fstool" /usr/local/bin/cosmian_fstool
+          install -D -m 0500 "$TMP_DIR/usr/local/lib/libtdx_attest.so.1" /usr/local/lib/libtdx_attest.so.1
+          ldconfig
+
+          # SELinux module and file contexts
+          semodule -i "$CACHE_DIR/cosmiand.pp" -i /etc/cosmian_vm/selinux/cosmian_vm_fcontext.cil
+          restorecon -v /usr/local/bin/cosmian_vm_agent /etc/cosmian_vm/agent.toml
+          setsebool -P httpd_can_network_connect 1
+
+          # IMA policy, loaded by systemd at next boot
+          cp /etc/cosmian_vm/ima-policy /etc/ima/ima-policy
+          restorecon -v /etc/ima/ima-policy
+
+          # Same as the RPM post-install script: services start at next boot
+          systemctl enable mount_luks.service cosmian_vm_agent.service
+
+          rm -rf "$CACHE_DIR"
+          touch /var/lib/cosmian_vm/.setup_done
+
+systemd:
+  units:
+    # Role `tmpfs`
+    - name: var-tmp.mount
+      enabled: true
+      contents: |
+        [Unit]
+        Description=tmpfs on /var/tmp
+
+        [Mount]
+        What=tmpfs
+        Where=/var/tmp
+        Type=tmpfs
+        Options=size=1G
+
+        [Install]
+        WantedBy=local-fs.target
+
+    - name: cosmian_vm_setup.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Install Cosmian VM Agent and reboot to load the IMA policy
+        ConditionPathExists=!/var/lib/cosmian_vm/.setup_done
+        Before=mount_luks.service cosmian_vm_agent.service
+
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=/usr/local/sbin/cosmian_vm_setup
+        ExecStartPost=/usr/bin/systemctl --no-block reboot
+
+        [Install]
+        WantedBy=multi-user.target
+
+    # Role `cosmian_vm_agent`: enabled by `cosmian_vm_setup`
+    - name: mount_luks.service
+      contents_local: pkg/mount_luks.service
+    - name: cosmian_vm_agent.service
+      contents_local: pkg/cosmian_vm_agent.service
