@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### 🚀 Features
+
+- Verify the PCR-9 extended by the boot loader: `cosmian_vm verify --pcr9` recomputes the PCR-9 from the TCG event log, checks it against the TPM quote and compares the files read by the boot loader to the snapshot; `--kernel-digest` and `--initramfs-digest` require the expected kernel and initramfs
+- Agent: new endpoint `/tpm/eventlog`, `/quote/tpm` accepts additional PCRs (`pcrs`), snapshots include the PCR-9 events
+
 ## [1.4.7] - 2026-11-17
 
 ### 🐛 Bug Fixes

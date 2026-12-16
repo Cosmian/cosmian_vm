@@ -45,6 +45,7 @@ pub fn endpoints(cfg: &mut ServiceConfig) {
     cfg.service(endpoints::get_ima_binary);
     cfg.service(endpoints::get_snapshot);
     cfg.service(endpoints::get_tee_quote);
+    cfg.service(endpoints::get_tpm_event_log);
     cfg.service(endpoints::get_tpm_quote);
     cfg.service(endpoints::init_app);
     cfg.service(endpoints::restart_app);

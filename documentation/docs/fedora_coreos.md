@@ -264,6 +264,31 @@ cosmian_vm --url https://"$IP_ADDR":5555 --allow-insecure-tls snapshot
 cosmian_vm --url https://"$IP_ADDR":5555 --allow-insecure-tls verify --snapshot cosmian_vm.snapshot
 ```
 
+### Verify the kernel and the initramfs (PCR-9)
+
+GRUB measures the kernel and the initramfs into the PCR-9 of the vTPM. Their digests do not depend on the VM: compute them from the Fedora CoreOS image booted by the VM. Get its digest on the VM:
+
+```console title="On the Eviden VM"
+rpm-ostree status    # the "Digest: sha256:..." line of the booted deployment
+```
+
+Then compute the digests of the kernel and the initramfs on your machine:
+
+```console title="On the local machine"
+podman run --rm quay.io/fedora/fedora-coreos@sha256:<digest> \
+  sh -c 'sha256sum /usr/lib/modules/*/vmlinuz /usr/lib/modules/*/initramfs.img'
+```
+
+And require them when verifying the VM:
+
+```console title="On the local machine"
+cosmian_vm --url https://"$IP_ADDR":5555 --allow-insecure-tls verify --snapshot cosmian_vm.snapshot \
+  --pcr9 --kernel-digest <sha256 of vmlinuz> --initramfs-digest <sha256 of initramfs.img>
+```
+
+!!! info "The Ignition config is not covered by PCR-9"
+    Ignition reads its config from the GCP metadata, not from a file read by GRUB. To cover the Ignition config by the PCR-9, embed it in the initramfs of a custom Fedora CoreOS image (`/usr/lib/ignition/user.ign`) and require the digest of this initramfs.
+
 ### Delete the instance
 
 ```console title="On the local machine"

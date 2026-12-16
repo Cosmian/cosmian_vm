@@ -513,6 +513,26 @@ cosmian_vm --url https://app.company.com verify \
         --application service2.company.com
 ```
 
+### Verify the boot loader measurements (PCR-9)
+
+The boot loader (GRUB) extends the PCR-9 of the TPM with the digest of every file it reads: its configuration files, the kernel and the initramfs. Each measurement is also recorded in the TCG event log of the VM.
+
+With `--pcr9`, the Eviden VM CLI:
+
+- recomputes the PCR-9 from the event log and checks it against the PCR-9 signed in the TPM quote,
+- checks that every file read by the boot loader is in the snapshot,
+- if `--kernel-digest` or `--initramfs-digest` is given, checks that the kernel or the initramfs loaded by the boot loader has this SHA-256 digest.
+
+```console
+cosmian_vm --url https://app.company.com verify \
+        --snapshot cosmian_vm.snapshot \
+        --pcr9 \
+        --kernel-digest c0d49448e85a403b1763967a186e54ccc91dc9cda1e04efb9dcbb9a14dce251f \
+        --initramfs-digest 9a012fdc0adf1eb31794d75250da78e3b150023e360d30d6b45ae81070f53ec1
+```
+
+The snapshot must have been taken by an Eviden VM Agent supporting PCR-9: the PCR-9 events are part of the snapshot since that version.
+
 ### Verification failure after reboot
 
 Due to the IMA design, the VM cannot be trusted after a reboot.
