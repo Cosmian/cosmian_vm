@@ -11,7 +11,7 @@
 
 The **Prepare a VM release** workflow prepares a release from `main`. Enter the current and target VM versions; use the same value for both only when the target version is already prepared. The workflow updates the version references and changelog, then validates the release branch with the existing cloud CI before merging and tagging. The tag starts the existing marketplace publication workflows.
 
-The `RELEASE_TOKEN` secret must be able to update protected branches and tags and trigger workflows. The release-branch CI builds and cleans up resources on AWS, Azure and GCP. If validation fails after branch creation, inspect and remove the release branch before retrying.
+The `RELEASE_TOKEN` secret must be able to update protected branches and tags and trigger workflows. The release-branch CI builds and cleans up resources on AWS, Azure and GCP. Runs are queued, never cancelled. If a run fails after branch creation, fix the cause (push a fix to `release/X.Y.Z` if its CI failed) and run the workflow again with the same versions: it resumes and skips the steps already done.
 
 Base-image recreation remains optional and manual, as described below. Update the base-image and product versions in `release_main.yml` on `main` before starting the automated release; the new versions correspondence row is derived from those values. Update the GitHub release description after publication.
 
