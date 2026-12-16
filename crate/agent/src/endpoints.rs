@@ -13,10 +13,13 @@ use actix_web::{
 };
 
 use cosmian_vm_client::{
-    client::{AppConf, QuoteParam, TpmQuoteResponse},
+    client::{AppConf, QuoteParam, TpmQuoteParam, TpmQuoteResponse},
     snapshot::CosmianVmSnapshot,
 };
-use ima::ima::{read_ima_ascii, read_ima_ascii_first_line, read_ima_binary, Ima};
+use ima::{
+    event_log::read_event_log,
+    ima::{read_ima_ascii, read_ima_ascii_first_line, read_ima_binary, Ima},
+};
 use tee_attestation::{forge_report_data_with_nonce, get_quote as tee_get_quote};
 use tpm_quote::{error::Error as TpmError, get_quote as tpm_get_quote};
 
@@ -36,6 +39,14 @@ pub(crate) async fn get_ima_ascii() -> ResponseWithError<Json<String>> {
 #[get("/ima/binary")]
 pub(crate) async fn get_ima_binary() -> ResponseWithError<Json<Vec<u8>>> {
     Ok(Json(read_ima_binary()?))
+}
+
+/// Get the TCG event log of the firmware and the boot loader (Binary format)
+///
+/// Note: require root privileges
+#[get("/tpm/eventlog")]
+pub(crate) async fn get_tpm_event_log() -> ResponseWithError<Json<Vec<u8>>> {
+    Ok(Json(read_event_log()?))
 }
 
 /// Get a system snapshot.
@@ -87,10 +98,10 @@ pub(crate) async fn get_tee_quote(
     Ok(Json(quote))
 }
 
-/// Return the TPM quote
+/// Return the TPM quote of the IMA PCR and of the requested additional PCRs
 #[get("/quote/tpm")]
 pub(crate) async fn get_tpm_quote(
-    quote_param: Query<QuoteParam>,
+    quote_param: Query<TpmQuoteParam>,
     tpm_context: Data<Mutex<Option<Context>>>,
 ) -> ResponseWithError<Json<TpmQuoteResponse>> {
     let mut tpm_context = tpm_context
@@ -110,15 +121,30 @@ pub(crate) async fn get_tpm_quote(
     }
 
     let pcr_slot = Ima::try_from(read_ima_ascii_first_line()?.as_str())?.pcr_id();
+    let mut pcr_list = vec![pcr_slot as u8];
+    for pcr in quote_param.pcrs.iter().flat_map(|pcrs| pcrs.split(',')) {
+        pcr_list.push(
+            pcr.trim()
+                .parse::<u8>()
+                .ok()
+                .filter(|pcr| *pcr < 24)
+                .ok_or_else(|| {
+                    Error::BadRequest(format!("Invalid PCR '{pcr}' (expected 0 to 23)"))
+                })?,
+        );
+    }
+    pcr_list.sort_unstable();
+    pcr_list.dedup();
+
     tracing::debug!(
-        "Cosmian VM agent: get_tpm_quote: pcr_slot: {pcr_slot:?}, nonce: {:?}, hash method: {:?}",
+        "Cosmian VM agent: get_tpm_quote: pcr_list: {pcr_list:?}, nonce: {:?}, hash method: {:?}",
         quote_param.nonce,
         DEFAULT_TPM_HASH_METHOD
     );
 
     let (quote, signature, public_key) = tpm_get_quote(
         tpm_context,
-        &[pcr_slot as u8],
+        &pcr_list,
         Some(&quote_param.nonce),
         DEFAULT_TPM_HASH_METHOD,
     )?;
@@ -128,6 +154,7 @@ pub(crate) async fn get_tpm_quote(
         signature,
         public_key,
         pcr_value_hash_method: DEFAULT_TPM_HASH_METHOD,
+        pcr_list,
     }))
 }
 

@@ -17,7 +17,10 @@ use crate::{
     DEFAULT_TPM_HASH_METHOD,
 };
 
-use ima::ima::{read_ima_binary, Ima, ImaHashMethod};
+use ima::{
+    event_log::{read_event_log, EventLog, BOOT_LOADER_PCR_ID},
+    ima::{read_ima_binary, Ima, ImaHashMethod},
+};
 
 use sha1::{Digest, Sha1};
 use sha2::{Sha256, Sha512};
@@ -144,10 +147,10 @@ async fn do_snapshot(tpm_device: Option<PathBuf>) -> Result<CosmianVmSnapshot, E
 
     tracing::info!("Cosmian VM Agent: do_snapshot: cloud type: {cloud_type:?}");
 
-    let (filehashes, tpm_policy) = match tpm_device {
+    let (filehashes, tpm_policy, pcr9_events) = match tpm_device {
         None => {
             tracing::debug!("Cosmian VM Agent: do_snapshot: no file hash, no tpm_policy");
-            (None, None)
+            (None, None, None)
         }
         Some(tpm_device) => {
             tracing::debug!("Cosmian VM Agent: do_snapshot: tpm_device: {tpm_device:?}");
@@ -179,7 +182,21 @@ async fn do_snapshot(tpm_device: Option<PathBuf>) -> Result<CosmianVmSnapshot, E
             // Add to the snapshotfiles all the file on the system
             filehashes.0.extend(hash_filesystem(&hash_method).await?);
 
-            (Some(filehashes), Some(tpm_policy))
+            // Get the files measured by the boot loader if the firmware exposes its event log
+            let pcr9_events = match read_event_log() {
+                Ok(event_log) => Some(SnapshotFiles(
+                    EventLog::try_from(event_log.as_slice())?
+                        .pcr_events(BOOT_LOADER_PCR_ID, &DEFAULT_TPM_HASH_METHOD)?
+                        .into_iter()
+                        .collect(),
+                )),
+                Err(e) => {
+                    tracing::warn!("Cosmian VM Agent: do_snapshot: no TCG event log, PCR-9 events are not part of the snapshot: {e}");
+                    None
+                }
+            };
+
+            (Some(filehashes), Some(tpm_policy), pcr9_events)
         }
     };
 
@@ -188,6 +205,7 @@ async fn do_snapshot(tpm_device: Option<PathBuf>) -> Result<CosmianVmSnapshot, E
         tee_policy,
         tpm_policy,
         filehashes,
+        pcr9_events,
     })
 }
 
