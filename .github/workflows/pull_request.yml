@@ -1,12 +1,17 @@
 ---
 on:
-  # Run only on pull requests
+  push:
+    branches:
+      - release/**
   pull_request:
 
 name: Pull request
 
 jobs:
   cleanup: # we remove the Github cache to avoid any conflict
+    # A release branch is validated by its push event; skip the duplicate PR run
+    # (the push run reports the same check names on the same commit).
+    if: github.event_name == 'push' || !startsWith(github.head_ref, 'release/')
     name: Clean Github cache
     uses: Cosmian/reusable_workflows/.github/workflows/cleanup_cache.yml@main
     secrets: inherit

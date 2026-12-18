@@ -1,0 +1,41 @@
+---
+name: Prepare a VM release
+
+# PAT_TOKEN must trigger workflows and be allowed to update main and tags.
+# If validation fails, push a fix to release/X.Y.Z and run this workflow again
+# with the same versions: it resumes (see RELEASE.md).
+on:
+  workflow_dispatch:
+    inputs:
+      old-version:
+        description: Current VM version
+        required: true
+        type: string
+      version:
+        description: Release version
+        required: true
+        type: string
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    uses: Cosmian/reusable_workflows/.github/workflows/release.yml@24022c036455ea6ef602cf537b3ca72ffb7eba9e # feat/shared-gitflow-release (#65): re-pin after merge
+    with:
+      old-version: ${{ inputs.old-version }}
+      version: ${{ inputs.version }}
+      already-prepared: ${{ inputs.old-version == inputs.version }}
+      source-branch: main
+      validation-workflow: pull_request.yml
+      allowed-paths: |
+        Cargo.toml
+        Cargo.lock
+        CHANGELOG.md
+        README.md
+        .github/scripts/azure-new-instance.sh
+        .github/scripts/push_packages.sh
+        ansible/group_vars/all.yml
+    secrets:
+      token: ${{ secrets.PAT_TOKEN }}
