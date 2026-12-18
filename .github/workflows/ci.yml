@@ -8,6 +8,15 @@ on:
 name: CI
 
 jobs:
+  release-tests:
+    name: Release scripts tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p '*_test.py'
+
   build-cosmian-vm-binaries:
     name: Build binaries
     uses: ./.github/workflows/build_all.yml

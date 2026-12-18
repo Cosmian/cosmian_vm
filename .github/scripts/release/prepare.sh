@@ -6,6 +6,9 @@ if [[ "${OLD_VERSION}" != "${NEW_VERSION}" ]]; then
   cargo update --workspace --quiet
   cargo install --locked --no-default-features --bin git-cliff \
     --version 2.14.2 git-cliff --root "${RUNNER_TEMP}/release-tools"
+  entry="${RUNNER_TEMP}/changelog-entry.md"
   "${RUNNER_TEMP}/release-tools/bin/git-cliff" --unreleased \
-    --prepend CHANGELOG.md --tag "${NEW_VERSION}"
+    --tag "${NEW_VERSION}" --strip header --output "${entry}"
+  python3 .github/scripts/release/version.py changelog "${entry}" \
+    "$(git log -1 --format=%cs)"
 fi

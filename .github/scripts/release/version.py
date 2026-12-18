@@ -63,6 +63,33 @@ def table_rows():
     ]
 
 
+def workflow_values(path, key):
+    contents = Path(path).read_text()
+    return set(re.findall(rf'(?m)^\s+{key}:\s*(\d+\.\d+\.\d+)\s*$', contents))
+
+
+def changelog(entry_path, date, new):
+    """Insert the git-cliff entry below the changelog header, dated deterministically.
+
+    The date comes from the source branch HEAD, not from today, so that a rerun
+    on another day produces the same patch and the release resumes.
+    """
+    path = Path('CHANGELOG.md')
+    text = path.read_text()
+    if not text.startswith('# Changelog'):
+        sys.exit('CHANGELOG.md must start with "# Changelog".')
+    entry = Path(entry_path).read_text().strip()
+    prefix = f'## [{new}] - '
+    if not entry.startswith(prefix) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date):
+        sys.exit(f'The generated changelog entry does not start with "{prefix}".')
+    first = re.search(r'(?m)^## \[', text)
+    if not first or f'## [{new}]' in text:
+        sys.exit(f'CHANGELOG.md has no previous entry or already has {new}.')
+    body = entry.partition('\n')[2]
+    entry = f'{prefix}{date}\n{body}'
+    path.write_text(text[: first.start()] + entry + '\n\n' + text[first.start() :])
+
+
 def prepare(old, new):
     if manifest('Cargo.toml')['workspace']['package']['version'] != old:
         sys.exit('Workspace version does not match the current version.')
@@ -109,7 +136,13 @@ def verify(version):
         sys.exit(
             'Latest versions correspondence does not match release workflow inputs.'
         )
-    heading = re.search(r'(?m)^## \[([^\]]+)\]', Path('CHANGELOG.md').read_text())
+    for key, expected in (('kms-version', kms), ('ai-runner-version', ai)):
+        if workflow_values('.github/workflows/pull_request.yml', key) != {expected}:
+            sys.exit(f'{key} in pull_request.yml differs from release_main.yml.')
+    text = Path('CHANGELOG.md').read_text()
+    if not text.startswith('# Changelog'):
+        sys.exit('CHANGELOG.md must start with "# Changelog".')
+    heading = re.search(r'(?m)^## \[([^\]]+)\]', text)
     if not heading or heading.group(1) != version:
         sys.exit('The latest changelog entry does not match the release version.')
 
@@ -119,6 +152,8 @@ if __name__ == '__main__':
     new_version = os.environ['NEW_VERSION']
     if action == 'prepare':
         prepare(os.environ['OLD_VERSION'], new_version)
+    elif action == 'changelog':
+        changelog(sys.argv[2], sys.argv[3], new_version)
     elif action == 'verify':
         verify(new_version)
     else:
