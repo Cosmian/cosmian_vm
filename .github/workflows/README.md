@@ -55,4 +55,4 @@ This workflow is designed to automate the release process for the repository.
 ## GitHub Workflow: `pull_request.yml`
 
 This workflow is designed to automate the pull request process for the repository.
-It only runs on pull requests and do a subset of `release_main.yml` workflow.
+It runs on pull requests and on pushes to `release/**` branches (the release validation; the duplicate pull-request run of a `release/**` branch is skipped), and does a subset of `release_main.yml` workflow.

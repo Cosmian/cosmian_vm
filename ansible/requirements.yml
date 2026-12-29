@@ -1,3 +1,7 @@
 ---
 collections:
-  - name: ansible.posix
+  # Installed from Git at a pinned commit: galaxy.ansible.com is offline
+  # after a security incident (2026-12-26). Pin the commit, not the tag.
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2
