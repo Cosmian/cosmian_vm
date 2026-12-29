@@ -289,7 +289,7 @@ However, there are two ways to store securely sensitive data:
 
 ### Encrypted folder
 
-At the first start of `cosmian_vm_agent`, a [LUKS](https://doc.ubuntu-fr.org/cryptsetup) container is created at `/var/lib/cosmian_vm/container` (size=500MB).
+At the first start of `cosmian_vm_agent`, a [LUKS](https://man7.org/linux/man-pages/man8/cryptsetup.8.html) container is created at `/var/lib/cosmian_vm/container` (size=500MB).
 
 This container is mounted into `/var/lib/cosmian_vm/data`. This directory can be used to store any sensitive data (ie: to store TLS certificate).
 
