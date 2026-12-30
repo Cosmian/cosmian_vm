@@ -36,7 +36,7 @@ In addition, _Cosmian VM_ image contains the following softwares:
 Our client CLI [cosmian_vm](https://github.com/Cosmian/cosmian_vm/tree/main/crate/cli) can be used to interact with `cosmian_vm_agent` and verify the trustworthiness of a specific instance launched with _Cosmian VM_ as base image.
 
 > [!IMPORTANT]
-> Audit: _Cosmian VM_ image construction process can be found in this repository: [https://github.com/Cosmian/cosmian_vm/packer](https://github.com/Cosmian/cosmian_vm/tree/main/packer)
+> Audit: _Cosmian VM_ image construction process can be found in this repository: [https://github.com/Cosmian/cosmian_vm/tree/main/packer](https://github.com/Cosmian/cosmian_vm/tree/main/packer)
 
 ## Table of contents
 
