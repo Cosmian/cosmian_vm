@@ -52,25 +52,6 @@ Our client CLI [cosmian_vm](https://github.com/Cosmian/cosmian_vm/tree/main/crat
 
     *Eviden VM* image construction process can be found in this repository: [https://github.com/Cosmian/cosmian_vm/tree/main/packer](https://github.com/Cosmian/cosmian_vm/tree/main/packer)
 
-## Usage
-
-<!-- toc -->
-
-- [Eviden VM](#eviden-vm)
-  - [Use cases](#use-cases)
-  - [Extended Verifiability](#extended-verifiability)
-  - [Usage](#usage)
-  - [Setup flow](#setup-flow)
-  - [Snapshot of the system](#snapshot-of-the-system)
-  - [Verification of the remote instance](#verification-of-the-remote-instance)
-  - [Cloud providers support](#cloud-providers-support)
-    - [AWS images](#aws-images)
-    - [Azure images](#azure-images)
-    - [GCP images](#gcp-images)
-    - [Marketplace Image content](#marketplace-image-content)
-
-<!-- tocstop -->
-
 ## Setup flow
 
 An Eviden VM is instantiated from a [cloud provider marketplace](https://cosmian.com/marketplace/) on top of a confidential computing machine.
