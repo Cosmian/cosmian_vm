@@ -1,0 +1,31 @@
+---
+name: Combined documentation check
+on:
+  pull_request:
+    paths:
+      - documentation/**
+      - .github/workflows/docs-combined.yml
+jobs:
+  combined-docs:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: product
+      - uses: actions/checkout@v4
+        with:
+          repository: Cosmian/public_documentation
+          ref: develop
+          token: ${{ secrets.PAT_TOKEN }}
+          path: public_documentation
+          submodules: true
+      - name: Install mdBook toolchain
+        run: sh public_documentation/theme/scripts/setup-mdbook.sh
+      # Fails on broken internal links or anchors in this product's section of the combined book
+      - name: Build combined docs and gate this product's links
+        working-directory: public_documentation
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          ln -sfn "$GITHUB_WORKSPACE/product" cosmian_vm
+          bash .github/scripts/build-staging.sh cosmian_vm
