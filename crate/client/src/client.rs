@@ -25,12 +25,25 @@ pub struct TpmQuoteResponse {
     pub signature: Vec<u8>,
     #[serde(with = "base64_serde")]
     pub public_key: Vec<u8>,
+    /// The PCRs covered by the quote, in ascending order
+    /// (empty if the agent is too old to report them)
+    #[serde(default)]
+    pub pcr_list: Vec<u8>,
 }
 
 #[derive(Serialize, Deserialize)]
 pub struct QuoteParam {
     #[serde(with = "base64_serde")]
     pub nonce: Vec<u8>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct TpmQuoteParam {
+    #[serde(with = "base64_serde")]
+    pub nonce: Vec<u8>,
+    /// Comma-separated PCRs to quote in addition to the IMA PCR (for instance: `9`)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pcrs: Option<String>,
 }
 
 pub const USER_AGENT_ATTRIBUTE: &str = "cli-version";
@@ -77,14 +90,32 @@ impl CosmianVmClient {
     }
 
     /// Get the quote of the tpm
-    pub async fn tpm_quote(&self, nonce: &[u8]) -> Result<TpmQuoteResponse, Error> {
+    ///
+    /// The quote covers the IMA PCR and the PCRs of `pcr_list`
+    pub async fn tpm_quote(
+        &self,
+        nonce: &[u8],
+        pcr_list: &[u8],
+    ) -> Result<TpmQuoteResponse, Error> {
         self.get(
             "/quote/tpm",
-            Some(&QuoteParam {
+            Some(&TpmQuoteParam {
                 nonce: nonce.to_vec(),
+                pcrs: (!pcr_list.is_empty()).then(|| {
+                    pcr_list
+                        .iter()
+                        .map(u8::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",")
+                }),
             }),
         )
         .await
+    }
+
+    /// Get the TCG event log of the firmware and the boot loader as a binary blob
+    pub async fn tpm_event_log(&self) -> Result<Vec<u8>, Error> {
+        self.get("/tpm/eventlog", None::<&()>).await
     }
 
     /// Initialize the deployed app

@@ -265,6 +265,15 @@ cosmian_vm --url https://my_app.dev verify --snapshot cosmian_vm.snapshot \
                                            --application service2.cosmian.dev
 ```
 
+You can also verify the files read by the boot loader (GRUB configuration, kernel, initramfs) with `--pcr9`: the PCR-9 is recomputed from the TCG event log of the VM, checked against the TPM quote, and the files are compared to the snapshot. Use `--kernel-digest` and `--initramfs-digest` to also require the SHA-256 digests of the kernel and of the initramfs you expect:
+
+```sh
+cosmian_vm --url https://my_app.dev verify --snapshot cosmian_vm.snapshot \
+                                           --pcr9 \
+                                           --kernel-digest <sha256 of vmlinuz> \
+                                           --initramfs-digest <sha256 of initramfs>
+```
+
 ### Provide secrets without SSH access
 
 A user who does not have a SSH access can still securely send secrets to the Cosmian VM Agent that are written in the encrypted Cosmian mount point.

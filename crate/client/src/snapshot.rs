@@ -71,4 +71,7 @@ pub struct CosmianVmSnapshot {
     pub tee_policy: TeePolicy,
     pub tpm_policy: Option<TpmPolicy>,
     pub filehashes: Option<SnapshotFiles>,
+    /// The (description, digest) of the events extended into PCR-9 by the boot loader
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pcr9_events: Option<SnapshotFiles>,
 }

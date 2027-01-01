@@ -1,0 +1,130 @@
+{
+  "ignition": {
+    "version": "3.5.0"
+  },
+  "kernelArguments": {
+    "shouldExist": [
+      "ima_policy=tcb",
+      "ima_hash=sha256",
+      "ima_template=ima-ng"
+    ]
+  },
+  "storage": {
+    "directories": [
+      {
+        "group": {
+          "name": "core"
+        },
+        "path": "/var/lib/cosmian_vm/data",
+        "user": {
+          "name": "core"
+        },
+        "mode": 493
+      },
+      {
+        "path": "/etc/ima",
+        "mode": 320
+      }
+    ],
+    "files": [
+      {
+        "path": "/var/cache/cosmian_vm/cosmian_vm_agent.rpm",
+        "contents": {
+          "source": "https://package.cosmian.com/cosmian_vm/1.4.7/rhel10/cosmian_vm_agent-1.4.7-1.x86_64.rpm",
+          "verification": {
+            "hash": "sha256-0ffe102847a28526d0c56652481f163d37e9334f82cba7d5c602b8d79b039a7d"
+          }
+        },
+        "mode": 384
+      },
+      {
+        "path": "/etc/cosmian_vm/agent.toml",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/9yTz2rcMBDG73qKwXvIpcS57KXgByi0EEhuoTiz1ux6uvqHZuxgyMMXS+smbeifWyEYBJbm+/ybb+QHPFHQr2YH9yPB4xDFM4Z+9n05eATHohQEYgAdUWGMomZdoIPm5ro8zb/LU8xq1gU62O/3+4vSxQGVY4B4BB0J7u4+w0BZ+cgDKsEkZEEjDNH7KdS9J9axFL/9rNnBJwUWyLQqKNgqT5NWjCM7Ag7ClgADUBjykpRsOZBFlPzqUWES6ljNHCrP9KHs/kAux0/sHBwIvkUOZCvbVTtjbh0f2hfA9sqIuP51bx00FhXbde86kW/+kEnKPK+aMy3vLpNLb/3a25bJmZbXkdzffgFLMw8VwGjy/eW9g6a1NLeafPY3jTEPmNJ2r4VyKdIlEfgYWGPmcCrMk1AGTMlxZTc7uI0ifHAEM7qJ5CPIlFYHifm5BmGfRTFYdDGQubj3xb2D5lKyQQf0tM1wA3nLYH9i2CyLtoNmC+vs5XfX49c+YA3wr0O3nGnQmJf/NXlMqReNGU8vfwKm1JjvAQAA//+g/7TqmgQAAA=="
+        },
+        "mode": 256
+      },
+      {
+        "path": "/root/mount_luks.sh",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/7xVUW8iNxB+318xXVY6kFiWkPaliJ6iS06NSnpRIFJPUYTM7nD44rU3nlkKLf3vle0AS0qqtg/NS7DH+833eb4Zt77J5lJnc0HLKCJkSNdRVJpac2WkZshWwmZKzrPcUCmFnq3KrBAsoigXhJC8B6mjFlCd50g0BF4iFNJizsZuQBIIOKB1wVgocCVzdKG5MvnTbm00pGmBK22ificCAMC1ZOj7n8Nh1IKFkKq2OASpc2NdCpB6ZXLB0uguVGhLSSSNJpeGNsRYAlprbHTWQDw7gfgX1trw3zEP4bf4nw9CuvH9T5PZ5f3N7Shp53ZTMSHXFaj6iS7rsnLn67JKv5LRaYks3L2evPAligJtAJ1ML6b3k1HyPvJLuYAHSMImpBqhD49ej/ZhrzpfGogdGQhAUBgMGnAtiePDSXc/A79cyID/8/14PPtwffvj1d1klLQDVrJXFsMWvj7Du4feE25IGabew2NPWBQ91F6zNPoRtkCoMOe20Jt2bjQLqakd61qpuNPpvOs0xKQa4qSZNn5DUS6rJdqZAwGpYUdgXx+lzK9YuFBD+yux5/9NLOGXEnUQ+3/r3OX+Vzq/PdKJ68pYhuntzWD66dN4Mpt+mF6P4uDk77MCVxlXpS37cTjfglp7r7s+qYRl6eRC2yLbDdQVsIHzPrAskUCQP7aa3t5AKTae4xxhUSu1AaklS6Hkb1jABjlY+ubil9nd1fTu+moyOg8N75afZ5dX44vPo+8Cd2NBOpFJm/AZziBpfNYZQmH2ilvwUdW0BGKh0KmEpdCFQsoIXwbEwpoSKosraWqCuTG8/5qrcjBbOABXQFwzpClboUmidr+VEQUW6QsUpCmJVWM9+MHfn6/Wdgtsa9xD+74Og6nY/U8bk0Ewi3wJh86fvXgI7cm5cIimnnYaKjhqVLDr7KCQaOSYdIM5Rm8PmT3Xw5zZ7RyPGnw+MWrc39yieNrvLOQrN7ty1JpQKCcXy4ohkVmzmH4sYwHt3BS4S9jpgneb1F+8CX5vOOQP6vV68THPOJGxJxk3oeOTjAOxjyErm10ZfDcdrlgsGO2R63YCKD6GO7wyr26AFGIFSYO6DxVG40uf+RfnuM18JOz7upaiqtBm/9gk/lXZbpu0jl9WJJFHfwYAAP//ztf0ZwgIAAA="
+        },
+        "mode": 448
+      },
+      {
+        "path": "/etc/ld.so.conf.d/cosmian_vm.conf",
+        "contents": {
+          "compression": "",
+          "source": "data:,%2Fusr%2Flocal%2Flib%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/var/cache/cosmian_vm/cosmiand.pp",
+        "contents": {
+          "source": "https://package.cosmian.com/selinux-module/1.1.0/cosmiand.pp",
+          "verification": {
+            "hash": "sha256-c99c44fcee225597811232df8850936819d7e22d855b7d14a0211a6c08194f99"
+          }
+        },
+        "mode": 384
+      },
+      {
+        "path": "/etc/cosmian_vm/selinux/cosmian_vm_fcontext.cil",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/7TNsQoCMQzG8d2nCDe1i/WBhNCLOam0CTS5Q99eKg4HLi63fNPH7x+WUplUYEqr9VSVck1zkURqrWTBrWG+s/gE4wnBXubccAWdH0yOHb7PG/KTCR1CsEuEMTHG0y6w5T4ihzbYacemD3s9u7b6B04qyw/+DgAA///cGBUvIgEAAA=="
+        },
+        "mode": 384
+      },
+      {
+        "path": "/etc/cosmian_vm/ima-policy",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/4yRQW/aQBCF7/4VI/nS3hwDNhw4OM4mRcXBsuMqnFbLegzb2Ltod1zg31fQKhUKgV5nvjfvzYwPebFIeVnlrOBZ8jRLvdpo4h0K11uExnVireQ02E8aEXg+lMvysbxORmE0ikZx6PnwwO6rp5v8MAqjODxOf8nyW3RwF4R3k8nQ86FIslv0eDQejsZNdEzO0qqYvSxvSeJBNIiieHCSzGfP1et1vpnEsmnG0vMhfSoWVf4/1wxjDHDl+bD4wYp58i+UD7sNapBGk1AarQNhEXqHNewQRNsZRyDanTg42AlNQAbUWhuLQBvsPl1qMpRxNDh9kMFc6X4Ptm/RnQvM6ienwxanv4TlrVlzOj7RyDe0QNhtjRX2AI1q0cGXThxghYB7lD2JVYtfPR8qLU3XoSZQBKIhtKC0I9G2Sq+hPo3yfLjs+r41P/mrFadP8om+VlT/jXgZoW57ip+xpKwKlrHnl9J7v0yv5fQ+LzKefmPp9/P642zOeJYlOXTCvU2zZMnZK0vPoWzxUM3ZHzn0qp4G3ocISJLTx/KGaFtzaXSj1pf60rhOCV1f7Tlp1ZauIkcHTt7vAAAA///u8Oon5AMAAA=="
+        },
+        "mode": 420
+      },
+      {
+        "path": "/etc/zincati/config.d/90-disable-auto-updates.toml",
+        "contents": {
+          "compression": "",
+          "source": "data:,%5Bupdates%5D%0Aenabled%20%3D%20false%0A"
+        },
+        "mode": 420
+      },
+      {
+        "path": "/usr/local/sbin/cosmian_vm_setup",
+        "contents": {
+          "compression": "gzip",
+          "source": "data:;base64,H4sIAAAAAAAC/5yTQU/cPhDF7/4U81+Q+FeqEzj0UqkHBEhFKhKiHHqLJvaEtdb2WJ7Jdvn2VXa3EGArqh5yyRv//Pxm5ui/tg+57VGWxggpWNowlFBowBCNuTi/+HrVXV7ffWnXWFuHbkmtY0kBc7dOxhzBdRbFGEGXBPhAWaEPGWsggaFy2v6/u72Bgm6FD2Tub263wOP/00opFbD+g9GKBU5qAlsHWBzvaxYncPXj+t704hUr2M2kPVma+ei2Fze1pAXYixnAhL07ewk2wemn09NntR2ltpEdxm0Ir3ELeKfgX+CDKHP8I3on/y04hn761G86VCXRRrg5ewE/XGKid5yH8DA18PvVt5DHDST2YyTA7GEIkcBxVtqoGKG9ZMOh/H1TymLSWlI3C6kVihN4ntuwhzYuRFNJlCs5zmDX74X9hr5ruXKK0+AK9cwR7C0sVYvvHOYuk/7kuuoc50xO4Ww7rjfnUDgG9/gRIqMnD/0jyKMoJQ+okGmj0DOrceXNpSGh3Z3eSSHh7N/rFx2omPLGRIDyvBgsan93XFwNRT+DUF0HRwKiWPWlr51ZpxEoYx8JEo9ZuziupNmfgze7sReMeVqyp0YujPLolrBd8WlgZg9uhHQsnedM5lcAAAD//ypNpTMtBAAA"
+        },
+        "mode": 448
+      }
+    ]
+  },
+  "systemd": {
+    "units": [
+      {
+        "contents": "[Unit]\nDescription=tmpfs on /var/tmp\n\n[Mount]\nWhat=tmpfs\nWhere=/var/tmp\nType=tmpfs\nOptions=size=1G\n\n[Install]\nWantedBy=local-fs.target\n",
+        "enabled": true,
+        "name": "var-tmp.mount"
+      },
+      {
+        "contents": "[Unit]\nDescription=Install Cosmian VM Agent and reboot to load the IMA policy\nConditionPathExists=!/var/lib/cosmian_vm/.setup_done\nBefore=mount_luks.service cosmian_vm_agent.service\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/usr/local/sbin/cosmian_vm_setup\nExecStartPost=/usr/bin/systemctl --no-block reboot\n\n[Install]\nWantedBy=multi-user.target\n",
+        "enabled": true,
+        "name": "cosmian_vm_setup.service"
+      },
+      {
+        "contents": "[Unit]\nDescription=open and mount the encrypted /var/lib/cosmian_vm/container to /var/lib/cosmian_vm/data\nRequires=multi-user.target dev-tpmrm0.device\nAfter=multi-user.target dev-tpmrm0.device\nStartLimitIntervalSec=0\n\n[Service]\nType=oneshot\nRestart=on-failure\nRestartSec=10s\n# exit code 2 means \"no LUKS header yet\" (first boot, before the agent's initialization):\n# nothing to mount, and restarting would race with the agent creating the container\nSuccessExitStatus=2\nExecStart=/bin/bash /root/mount_luks.sh\nRemainAfterExit=yes\n\n[Install]\nWantedBy=default.target\n",
+        "name": "mount_luks.service"
+      },
+      {
+        "contents": "[Unit]\nDescription=Cosmian VM Agent\nRequires=multi-user.target\nAfter=multi-user.target mount_luks.service\n\n[Service]\nType=simple\nUser=root\nExecStart=/usr/local/bin/cosmian_vm_agent\nRestart=on-failure\nRestartSec=3s\nEnvironment=\"RUST_LOG=cosmian_vm_agent=trace\"\n\n[Install]\nWantedBy=multi-user.target\n",
+        "name": "cosmian_vm_agent.service"
+      }
+    ]
+  }
+}
